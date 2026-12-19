@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La aventura de Nonita</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="page-header">
+        <h1>💜 La aventura navideña de Nonita 💜</h1>
+        <p>Un pequeño mundo mágico creado especialmente para ti.</p>
+    </header>
+
+    <section class="love-message" id="loveMessage">
+        Feliz Navidad, mi negra bella. ❤️
+        <span>Algo especial para alguien especial. 💜</span>
+    </section>
+
+    <main class="game-card">
+        <div class="game-heading">
+            <div>
+                <strong>✨ Aventuras de Nonita</strong>
+                <span id="progressText">0 de 15 preguntas</span>
+            </div>
+            <div id="hearts">❤️ 0</div>
+        </div>
+
+        <div class="progress-track">
+            <div id="progressFill"></div>
+        </div>
+
+        <div id="gameWindow">
+            <div id="world">
+
+                <div class="sky-stars">✦　　✧　　 ✦　　✧　　 ✦　　 ✧</div>
+
+                <div class="mountain mountain-one"></div>
+                <div class="mountain mountain-two"></div>
+                <div class="mountain mountain-three"></div>
+
+                <div class="moon">🌙</div>
+
+                <div class="tree" style="left:260px">🎄</div>
+                <div class="tree" style="left:620px">🎄</div>
+                <div class="tree" style="left:1040px">🎄</div>
+                <div class="tree" style="left:1480px">🎄</div>
+                <div class="tree" style="left:1900px">🎄</div>
+                <div class="tree" style="left:2320px">🎄</div>
+                <div class="tree" style="left:2750px">🎄</div>
+
+                <div class="decoration" style="left:350px">🎁</div>
+                <div class="decoration" style="left:760px">⭐</div>
+                <div class="decoration" style="left:1190px">❄️</div>
+                <div class="decoration" style="left:1640px">🎁</div>
+                <div class="decoration" style="left:2110px">⭐</div>
+                <div class="decoration" style="left:2510px">🎀</div>
+
+                <div class="ground"></div>
+
+                <!-- Félix y José en el paisaje -->
+                <div id="felixJoseLandscape">
+                    <div class="landscape-hill"></div>
+
+                    <div class="landscape-horse horse-one">
+                        <div class="horse-head">
+                            <span class="horse-eyes">× ×</span>
+                        </div>
+                        <strong>Félix</strong>
+                    </div>
+
+                    <div class="landscape-horse horse-two">
+                        <div class="horse-head">
+                            <span class="horse-eyes">× ×</span>
+                        </div>
+                        <strong>José</strong>
+                    </div>
+                </div>
+
+                <div class="snow-layer" id="snowLayer"></div>
+
+                <!-- Personajes del recorrido -->
+                <div class="friend" id="friend1" style="left:430px">
+                    <div class="friend-character flora">🧚‍♀️</div>
+                    <div class="friend-name">Flora</div>
+                    <div class="friend-status">3 preguntas</div>
+                </div>
+
+                <div class="friend locked" id="friend2" style="left:900px">
+                    <div class="friend-character luna">🌙</div>
+                    <div class="friend-name">Luna</div>
+                    <div class="friend-status">3 preguntas</div>
+                </div>
+
+                <div class="friend locked" id="friend3" style="left:1370px">
+                    <div class="friend-character snowy">🐻‍❄️</div>
+                    <div class="friend-name">Snowy</div>
+                    <div class="friend-status">3 preguntas</div>
+                </div>
+
+                <div class="friend locked" id="friend4" style="left:1840px">
+                    <div class="friend-character christmas">🎅</div>
+                    <div class="friend-name">Espíritu navideño</div>
+                    <div class="friend-status">3 preguntas</div>
+                </div>
+
+                <div class="friend locked" id="friend5" style="left:2310px">
+                    <div class="friend-character gift">🎁</div>
+                    <div class="friend-name">Regalo misterioso</div>
+                    <div class="friend-status">3 preguntas</div>
+                </div>
+
+                <!-- Castillo final -->
+                <div id="castle">
+                    <div class="castle-emoji">🏰</div>
+                    <div class="castle-name">Castillo</div>
+                </div>
+
+                <!-- Nonita, personaje protagonista -->
+                <div id="nonita" aria-label="Nonita, la pony morada">
+                    <svg viewBox="0 0 180 190" xmlns="http://www.w3.org/2000/svg">
+
+                        <!-- Cola -->
+                        <path d="M52 116 Q15 100 13 132 Q8 158 43 145 Q62 135 64 126"
+                              fill="#713aa8" stroke="#48236e" stroke-width="5"/>
+
+                        <!-- Cuerpo -->
+                        <ellipse cx="91" cy="123" rx="48" ry="34"
+                                 fill="#ad83e2" stroke="#59317f" stroke-width="5"/>
+
+                        <!-- Patas -->
+                        <path d="M58 143 L55 174 Q58 181 70 177 L75 147
+                                 M105 147 L108 176 Q119 182 127 175 L123 143"
+                              fill="#ad83e2" stroke="#59317f" stroke-width="5"
+                              stroke-linecap="round"/>
+
+                        <!-- Cuello -->
+                        <path d="M104 122 Q118 91 103 73 L146 69 Q158 101 137 139"
+                              fill="#ad83e2" stroke="#59317f" stroke-width="5"/>
+
+                        <!-- Cabeza -->
+                        <ellipse cx="126" cy="72" rx="39" ry="39"
+                                 fill="#bd98ed" stroke="#59317f" stroke-width="5"/>
+
+                        <!-- Orejas -->
+                        <path d="M99 44 L94 10 Q116 19 120 46"
+                              fill="#ad83e2" stroke="#59317f" stroke-width="5"/>
+                        <path d="M137 43 L157 13 Q169 40 151 57"
+                              fill="#ad83e2" stroke="#59317f" stroke-width="5"/>
+                        <path d="M101 34 L100 20 L111 39" fill="#f3b7dc"/>
+                        <path d="M145 40 L156 24 L150 47" fill="#f3b7dc"/>
+
+                        <!-- Melena detrás de la cara -->
+                        <path d="M91 67 Q76 36 98 21 Q119 2 139 25
+                                 Q165 12 173 40 Q179 60 156 63
+                                 Q140 47 127 57 Q109 49 91 75 Z"
+                              fill="#743da9" stroke="#48236e" stroke-width="5"/>
+
+                        <path d="M99 33 Q117 15 137 34"
+                              fill="none" stroke="#e3b9ff" stroke-width="7"
+                              stroke-linecap="round"/>
+
+                        <!-- Ojos y cara -->
+                        <ellipse cx="111" cy="77" rx="4.5" ry="7" fill="#302044"/>
+                        <ellipse cx="139" cy="77" rx="4.5" ry="7" fill="#302044"/>
+                        <circle cx="112" cy="74" r="2" fill="white"/>
+                        <circle cx="140" cy="74" r="2" fill="white"/>
+                        <ellipse cx="126" cy="91" rx="4" ry="3" fill="#75416f"/>
+                        <path d="M117 99 Q127 108 137 98"
+                              fill="none" stroke="#63356c" stroke-width="3"
+                              stroke-linecap="round"/>
+                        <ellipse cx="101" cy="91" rx="8" ry="5" fill="#f39bc9"/>
+                        <ellipse cx="151" cy="91" rx="8" ry="5" fill="#f39bc9"/>
+
+                        <!-- Marca de corazón -->
+                        <path d="M82 113 C67 99 57 116 82 133
+                                 C107 116 97 99 82 113 Z"
+                              fill="#ff8fc8"/>
+                        <path d="M82 111 L82 129" stroke="white" stroke-width="2"/>
+                    </svg>
+                </div>
+
+            </div>
+        </div>
+
+        <div id="message" class="game-message">
+            Usa las flechas para caminar. Acércate a Flora y presiona E para hablar. ❤️
+        </div>
+
+        <div class="controls">
+            <button id="leftButton" aria-label="Mover a la izquierda">⬅️</button>
+            <button id="upButton" aria-label="Mover hacia arriba">⬆️</button>
+            <button id="downButton" aria-label="Mover hacia abajo">⬇️</button>
+            <button id="rightButton" aria-label="Mover a la derecha">➡️</button>
+            <button id="talkButton">💬 Hablar (E)</button>
+        </div>
+
+        <p class="instructions">
+            También puedes usar W, A, S y D. Para hablar con un personaje,
+            acércate y presiona E.
+        </p>
+    </main>
+
+    <!-- Ventana de preguntas -->
+    <div class="modal" id="quizModal">
+        <div class="modal-box">
+            <div class="modal-top">💗 Una preguntita para Nonita</div>
+
+            <div id="questionNumber"></div>
+            <h2 id="questionText"></h2>
+
+            <!-- Solo aparece en la pregunta final -->
+            <div id="felixJose" class="felix-jose">
+                <div class="funny-pony">
+                    <div class="funny-face">🐴<span>✕</span></div>
+                    <strong>Félix</strong>
+                </div>
+                <div class="funny-pony">
+                    <div class="funny-face">🐴<span>✕</span></div>
+                    <strong>José</strong>
+                </div>
+            </div>
+
+            <div id="answerButtons" class="answer-buttons"></div>
+            <p id="answerFeedback"></p>
+
+            <button id="continueButton" class="main-button" hidden>
+                Continuar ❤️
+            </button>
+
+            <button id="closeQuiz" class="close-button">Cerrar</button>
+
+            <p class="small-help">
+                También puedes contestar con las teclas 1, 2, 3 y 4.
+            </p>
+        </div>
+    </div>
+
+    <!-- Final -->
+    <div class="modal" id="endingModal">
+        <div class="modal-box ending-box">
+            <div class="ending-castle">🏰</div>
+            <h2>¡Llegaste al castillo!</h2>
+            <div class="ending-ponies">💜 🦄 ❤️</div>
+            <p id="endingMessage"></p>
+            <button id="restartButton" class="main-button">
+                Volver a jugar
+            </button>
+        </div>
+    </div>
+
+    <footer>Un pequeño mundo hecho con mucho cariño. 💜</footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
