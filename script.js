@@ -1,600 +1,802 @@
-const world = document.getElementById("world");
-const gameWindow = document.getElementById("gameWindow");
-const nonita = document.getElementById("nonita");
-const message = document.getElementById("message");
 
-const quizModal = document.getElementById("quizModal");
-const questionNumber = document.getElementById("questionNumber");
-const questionText = document.getElementById("questionText");
-const answerButtons = document.getElementById("answerButtons");
-const answerFeedback = document.getElementById("answerFeedback");
-const continueButton = document.getElementById("continueButton");
-const closeQuiz = document.getElementById("closeQuiz");
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-const felixJose = document.getElementById("felixJose");
-const endingModal = document.getElementById("endingModal");
-const endingMessage = document.getElementById("endingMessage");
+const WIDTH = 540;
+const HEIGHT = 640;
+const COLS = 9;
+const ROWS = 8;
+const CELL = 60;
 
-const progressFill = document.getElementById("progressFill");
-const progressText = document.getElementById("progressText");
-const heartsDisplay = document.getElementById("hearts");
-const loveMessage = document.getElementById("loveMessage");
-
-const friends = [
-    { id: "friend1", name: "Flora", x: 430 },
-    { id: "friend2", name: "Luna", x: 900 },
-    { id: "friend3", name: "Snowy", x: 1370 },
-    { id: "friend4", name: "Espíritu navideño", x: 1840 },
-    { id: "friend5", name: "Regalo misterioso", x: 2310 }
-];
+let player = { x: 4, y: 7 };
+let level = 1;
+let lives = 3;
+let gameRunning = false;
+let questionOpen = false;
+let lastTime = 0;
+let animationId = null;
+let cars = [];
+let logs = [];
+let lanes = [];
+let invulnerable = 0;
 
 const questions = [
-
-    // FLORA: MY LITTLE PONY
     {
-        friend: 0,
-        text: "¿Cómo se llama el pequeño dragón que acompaña a Twilight Sparkle?",
-        options: ["Spike", "Discord", "Garble"],
-        correct: 0,
-        wrong: "¡Spike está llorando en una esquina! Era él. 😂"
+        character: "🌸 Flora",
+        question: "¿Quién es el pequeño dragón que acompaña a Twilight Sparkle?",
+        answers: ["Spike", "Discord", "Big Mac"],
+        correct: 0
     },
     {
-        friend: 0,
-        text: "¿Qué elemento de la armonía representa Fluttershy?",
-        options: ["Honestidad", "Bondad", "Lealtad"],
-        correct: 1,
-        wrong: "¡Fluttershy te mira con decepción, pero con cariño! 🥺"
+        character: "🦄 Luna",
+        question: "¿Cuál es el elemento de la armonía de Fluttershy?",
+        answers: ["Honestidad", "Amabilidad", "Generosidad"],
+        correct: 1
     },
     {
-        friend: 0,
-        text: "¿Qué tipo de criatura es Discord?",
-        options: ["Un dragón", "Un draconequus", "Un alicornio"],
-        correct: 1,
-        wrong: "¡Discord acaba de cambiar las reglas del juego! 😂"
-    },
-
-    // LUNA: PREGUNTAS SOBRE OLIVER
-    {
-        friend: 1,
-        text: "¿Qué mascota quisiera tener Oliver?",
-        options: [
-            "Un erizo 🦔",
-            "Una tarántula 🕷️",
-            "Un ajolote 🦎"
-        ],
-        correct: 0,
-        wrong: "¡Era un erizo! ¿Cómo vas a olvidar ese pequeño detalle? 😂"
+        character: "🐴 Flora",
+        question: "¿Qué mascota quisiera tener Oliver?",
+        answers: ["Un erizo", "Una tarántula", "Un ajolote"],
+        correct: 0
     },
     {
-        friend: 1,
-        text: "¿Qué es lo que más celos le da a Oliver?",
-        options: [
+        character: "🐴 Luna",
+        question: "¿Qué es lo que pone celoso a Oliver?",
+        answers: [
             "Que sigas a puro ñero en Instagram",
             "Que hables con otros hombres (especialmente José)",
             "Que hables con tu familia",
             "Nada, soy un santo 😇"
         ],
-        correct: 3,
-        wrong: "JAJAJA, ¿de verdad pensaste que Oliver era celoso? ¡Es un santo! 😇"
+        correct: 3
     },
     {
-        friend: 1,
-        text: "Verdadero o falso: ¿me vas a dar tus cuentas para que pueda revisarlas?",
-        options: [
-            "Verdadero 😌",
-            "Falso 😈"
-        ],
+        character: "🎁 Regalo misterioso",
+        question: "Verdadero o falso: ¿me vas a dar tus cuentas para que pueda revisarlas?",
+        answers: ["Verdadero", "Falso"],
         correct: 0,
+        right: "¿Enseriooo??? Muchas gracias, no tenías que. 🥹❤️",
         wrong: "Bueno, lo intenté. Cierra y vuelve a escoger, jeje. 😭"
     },
-
-    // SNOWY: PREGUNTAS DIVERTIDAS
     {
-        friend: 2,
-        text: "¿Cuál es el primer planeta del sistema solar?",
-        options: [
-            "Venus",
-            "Mercurio",
-            "Marte"
-        ],
-        correct: 1,
-        wrong: "¡Es Mercurio! Es el planeta más cercano al Sol. ☀️"
-    },
-    {
-        friend: 2,
-        text: "¿Cuál de estos animales puede cambiar de color para camuflarse?",
-        options: [
-            "El camaleón",
-            "El pingüino",
-            "La jirafa"
-        ],
-        correct: 0,
-        wrong: "¡El camaleón se acaba de camuflar para no escuchar eso! 😂"
-    },
-    {
-        friend: 2,
-        text: "¿Qué animal tiene tres corazones?",
-        options: [
-            "El pulpo",
-            "El tiburón",
-            "El pingüino"
-        ],
-        correct: 0,
-        wrong: "¡El pulpo tiene tres corazones! 🐙"
-    },
-
-    // ESPÍRITU NAVIDEÑO: FIREFLY WEDDING Y 67
-    {
-        friend: 3,
-        text: "¿Por qué Satoko decide proponerle matrimonio a Shinpei?",
-        options: [
+        character: "🌙 Espíritu navideño",
+        question: "¿Por qué Satoko decide proponerle matrimonio a Shinpei?",
+        answers: [
             "Para intentar sobrevivir y protegerse",
             "Porque ya eran amigos de la infancia",
             "Porque él era un príncipe"
         ],
-        correct: 0,
-        wrong: "¡Piénsalo mejor! Satoko tiene sus razones para hacer esa propuesta. 👀"
+        correct: 0
     },
     {
-        friend: 3,
-        text: "¿Qué problema de salud tiene Satoko al comienzo de la historia?",
-        options: [
+        character: "🌸 Flora",
+        question: "¿Qué problema de salud tiene Satoko al comienzo de la historia?",
+        answers: [
             "Tiene problemas del corazón",
             "Tiene una enfermedad pulmonar",
             "Tiene problemas de visión"
         ],
-        correct: 0,
-        wrong: "¡No era esa! Recuerda la condición que afecta a Satoko. ❤️"
+        correct: 0
     },
     {
-        friend: 3,
-        text: "¿Qué representa el matrimonio para Satoko cuando conoce a Shinpei?",
-        options: [
+        character: "🦄 Luna",
+        question: "¿Qué representa el matrimonio para Satoko cuando conoce a Shinpei?",
+        answers: [
             "Una forma de escapar de su situación",
             "Una celebración que siempre había planeado",
             "Una oportunidad para hacerse famosa"
         ],
-        correct: 0,
-        wrong: "¡Piénsalo otra vez! Su propuesta tiene mucho que ver con su situación. 💍"
-    },
-
-    // REGALO MISTERIOSO: CULTURA GENERAL Y PREGUNTA FINAL
-    {
-        friend: 4,
-        text: "¿Cuál es la capital de Panamá?",
-        options: [
-            "Colón",
-            "Ciudad de Panamá",
-            "David"
-        ],
-        correct: 1,
-        wrong: "¡La capital es Ciudad de Panamá! 🇵🇦"
+        correct: 0
     },
     {
-        friend: 4,
-        text: "¿Qué animal tiene tres corazones?",
-        options: [
-            "El pulpo",
-            "El tiburón",
-            "El pingüino"
-        ],
+        character: "🐴 Félix",
+        question: "¿Quién inventó el 67?",
+        answers: ["Tú 😌", "Oliver 🤓", "Un random de internet 💀"],
         correct: 0,
-        wrong: "¡El pulpo tiene tres corazones! 🐙"
+        right: "Sí, sí eres tú, presumida.",
+        wrongMessages: [
+            "Sí, sí eres tú, presumida.",
+            "¿YO? JAJAJA, no me robes el crédito. ¡Inténtalo otra vez! 😂",
+            "¿Un random? Qué falta de respeto a la leyenda del 67. 💀"
+        ]
     },
     {
-        friend: 4,
-        text: "Y ahora sí... después de tanta pregunta, la más importante: ¿a quién quieres más?",
-        options: [
-            "A ti ❤️",
-            "A Félix",
-            "A José"
-        ],
+        character: "🐴 José",
+        question: "Después de toda esta aventura... ¿a quién quieres más?",
+        answers: ["A ti ❤️", "A Félix 🐴", "A José 🐴"],
         correct: 0,
-        wrong: "¡Respuesta incorrecta! Esta pregunta puede traer consecuencias. 👀"
+        right: "Sabía que yo era el único de tu corazón, jeje. ❤️",
+        wrongMessages: [
+            "Sabía que yo era el único de tu corazón, jeje. ❤️",
+            "Hmm, ya me vas a poner celoso. Te doy otro intento. 😒",
+            "😁 Cuidado con lo que eliges, verás que me llegan estas respuestas."
+        ]
     }
 ];
 
-let playerX = 120;
-let playerY = 265;
-let cameraX = 0;
-let currentQuestion = 0;
-let hearts = 0;
-let busy = false;
-let answeredCorrectly = false;
-let gameFinished = false;
+// Cada nivel tiene una distribución diferente.
+// R = carretera, W = agua, G = césped.
+const levelMaps = [
+    ["G","R","G","G","R","G","G","G"],
+    ["G","R","G","W","G","R","G","G"],
+    ["G","R","G","R","G","W","G","G"],
+    ["G","R","W","G","R","G","R","G"],
+    ["G","R","W","R","G","W","R","G"],
+    ["G","R","G","W","R","W","G","R"],
+    ["G","R","W","R","W","R","G","R"],
+    ["G","R","W","R","W","R","W","G"],
+    ["G","R","W","R","W","R","W","R"],
+    ["G","R","W","R","W","R","W","R"]
+];
 
-const speed = 17;
-const worldWidth = 3000;
-const interactionDistance = 150;
-
-function updatePlayer() {
-    playerX = Math.max(30, Math.min(2700, playerX));
-    playerY = Math.max(245, Math.min(285, playerY));
-
-    nonita.style.left = playerX + "px";
-    nonita.style.top = playerY + "px";
-
-    updateCamera();
-    checkNearby();
+function random(min, max) {
+    return Math.random() * (max - min) + min;
 }
 
-function updateCamera() {
-    const viewWidth = gameWindow.clientWidth;
+function createLevel() {
+    cars = [];
+    logs = [];
+    lanes = [];
 
-    cameraX = Math.max(
-        0,
-        Math.min(worldWidth - viewWidth, playerX - viewWidth / 2)
-    );
+    const map = levelMaps[level - 1];
 
-    world.style.left = -cameraX + "px";
-}
+    for (let row = 0; row < ROWS; row++) {
+        const type = map[row];
 
-function movePlayer(dx, dy) {
-    if (busy || gameFinished) return;
+        if (type === "R") {
+            const direction = row % 2 === 0 ? 1 : -1;
+            const speed = 0.65 + level * 0.13;
 
-    playerX += dx;
-    playerY += dy;
+            lanes.push({
+                row: row,
+                type: "road",
+                direction: direction
+            });
 
-    updatePlayer();
-}
+            const count = Math.min(2 + Math.floor(level / 3), 5);
 
-function getCurrentFriendIndex() {
-    if (currentQuestion >= questions.length) return -1;
+            for (let i = 0; i < count; i++) {
+                cars.push({
+                    x: i * (WIDTH / count) + random(0, 80),
+                    y: row * CELL,
+                    width: 75 + (level > 6 ? 10 : 0),
+                    speed: speed * direction,
+                    color: ["#ef7899", "#f2c65d", "#8d82d8", "#70b8bd"][i % 4]
+                });
+            }
+        }
 
-    return questions[currentQuestion].friend;
-}
+        if (type === "W") {
+            const direction = row % 2 === 0 ? 1 : -1;
 
-function checkNearby() {
-    if (gameFinished) return;
+            lanes.push({
+                row: row,
+                type: "water",
+                direction: direction
+            });
 
-    const friendIndex = getCurrentFriendIndex();
+            const count = level < 4 ? 3 : 4;
+            const logWidth = level < 4 ? 170 : 140;
+            const gap = (WIDTH - logWidth * count) / count;
 
-    if (friendIndex !== -1) {
-        const friend = friends[friendIndex];
-
-        if (Math.abs(playerX - friend.x) <= interactionDistance) {
-            message.textContent =
-                "✨ ¡Estás cerca de " + friend.name +
-                "! Presiona E para hablar.";
-            return;
+            for (let i = 0; i < count; i++) {
+                logs.push({
+                    x: i * (logWidth + gap),
+                    y: row * CELL,
+                    width: logWidth,
+                    speed: direction * (0.35 + level * 0.035)
+                });
+            }
         }
     }
 
-    if (
-        currentQuestion === questions.length &&
-        Math.abs(playerX - 2800) <= 190
-    ) {
-        message.textContent =
-            "🎁 ¡Una sorpresa te espera! Presiona E.";
-        return;
-    }
+    player.x = 4;
+    player.y = 7;
+    invulnerable = 1.2;
 
-    message.textContent =
-        "Camina por el reino y encuentra a tus amigos. ❤️";
+    updateInfo();
 }
 
-function interact() {
-    if (busy || gameFinished) return;
+function updateInfo() {
+    document.getElementById("levelNumber").textContent = level;
+    document.getElementById("hearts").textContent =
+        "❤️".repeat(lives) + "🖤".repeat(3 - lives);
+}
 
-    const friendIndex = getCurrentFriendIndex();
+function drawBackground() {
+    for (let row = 0; row < ROWS; row++) {
+        const type = levelMaps[level - 1][row];
 
-    if (friendIndex !== -1) {
-        const friend = friends[friendIndex];
+        for (let col = 0; col < COLS; col++) {
+            const x = col * CELL;
+            const y = row * CELL;
 
-        if (Math.abs(playerX - friend.x) <= interactionDistance) {
-            openQuestion();
-        } else {
-            message.textContent =
-                "¡Acércate un poquito más a " + friend.name + "!";
+            if (type === "R") {
+                ctx.fillStyle = "#51545e";
+                ctx.fillRect(x, y, CELL, CELL);
+
+                ctx.strokeStyle = "#d5d0b8";
+                ctx.setLineDash([12, 12]);
+                ctx.beginPath();
+                ctx.moveTo(x, y + CELL / 2);
+                ctx.lineTo(x + CELL, y + CELL / 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            } else if (type === "W") {
+                ctx.fillStyle = "#64b9dc";
+                ctx.fillRect(x, y, CELL, CELL);
+
+                ctx.strokeStyle = "#a7e7f5";
+                ctx.lineWidth = 2;
+
+                for (let i = 0; i < 3; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + 8, y + 12 + i * 18);
+                    ctx.lineTo(x + 38, y + 12 + i * 18);
+                    ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = "#a9d7a1";
+                ctx.fillRect(x, y, CELL, CELL);
+
+                ctx.fillStyle = "#e9f3dc";
+                ctx.beginPath();
+                ctx.arc(x + 12, y + 18, 3, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "#79b27c";
+                ctx.beginPath();
+                ctx.arc(x + 45, y + 43, 4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+    }
+
+    drawCastle();
+    drawDeadPonies();
+    drawTrees();
+}
+
+function drawCastle() {
+    ctx.fillStyle = "#e6c7ed";
+    ctx.fillRect(195, 3, 150, 45);
+
+    ctx.fillStyle = "#b58acb";
+    ctx.beginPath();
+    ctx.moveTo(195, 8);
+    ctx.lineTo(215, -10);
+    ctx.lineTo(235, 8);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(305, 8);
+    ctx.lineTo(325, -10);
+    ctx.lineTo(345, 8);
+    ctx.fill();
+
+    ctx.fillStyle = "#57366f";
+    ctx.fillRect(250, 20, 40, 28);
+
+    ctx.fillStyle = "#fff1ad";
+    ctx.fillRect(215, 20, 14, 14);
+    ctx.fillRect(310, 20, 14, 14);
+
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 12px Trebuchet MS";
+    ctx.textAlign = "center";
+    ctx.fillText("CASTILLO", 270, 57);
+}
+
+function drawTrees() {
+    for (let i = 0; i < 9; i++) {
+        const x = i * 65 + 4;
+        const y = i % 2 === 0 ? 100 : 530;
+
+        if (levelMaps[level - 1][Math.floor(y / CELL)] !== "G") {
+            continue;
         }
 
-        return;
-    }
+        ctx.fillStyle = "#76513e";
+        ctx.fillRect(x + 16, y + 23, 9, 22);
 
-    if (
-        currentQuestion === questions.length &&
-        Math.abs(playerX - 2800) <= 190
-    ) {
-        finishGame();
-    } else {
-        message.textContent =
-            "¡Completa las 15 preguntas para descubrir la sorpresa!";
+        ctx.fillStyle = "#397c58";
+        ctx.beginPath();
+        ctx.moveTo(x + 20, y - 10);
+        ctx.lineTo(x - 2, y + 30);
+        ctx.lineTo(x + 42, y + 30);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "white";
+        ctx.beginPath();
+        ctx.arc(x + 10, y + 9, 3, 0, Math.PI * 2);
+        ctx.arc(x + 28, y + 18, 3, 0, Math.PI * 2);
+        ctx.fill();
     }
 }
 
-function openQuestion() {
-    if (busy || currentQuestion >= questions.length) return;
-
-    busy = true;
-    answeredCorrectly = false;
-
-    const isFinalQuestion = currentQuestion === 14;
-
-    felixJose.classList.toggle("visible", isFinalQuestion);
-
-    renderQuestion();
-    quizModal.classList.add("show");
+function drawDeadPonies() {
+    drawDeadPony(75, 570, "J");
+    drawDeadPony(455, 570, "F");
 }
 
-function renderQuestion() {
-    const question = questions[currentQuestion];
+function drawDeadPony(x, y, name) {
+    ctx.save();
 
-    questionNumber.textContent =
-        "Pregunta " + (currentQuestion + 1) + " de 15";
+    ctx.fillStyle = "#777";
+    ctx.beginPath();
+    ctx.ellipse(x, y, 22, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    questionText.textContent = question.text;
-    answerFeedback.textContent = "";
-    answerButtons.innerHTML = "";
-    continueButton.hidden = true;
+    ctx.fillStyle = "#aaa";
+    ctx.beginPath();
+    ctx.arc(x + 13, y - 8, 12, 0, Math.PI * 2);
+    ctx.fill();
 
-    question.options.forEach((option, index) => {
-        const button = document.createElement("button");
+    ctx.strokeStyle = "#222";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x + 7, y - 12);
+    ctx.lineTo(x + 12, y - 7);
+    ctx.moveTo(x + 12, y - 12);
+    ctx.lineTo(x + 7, y - 7);
+    ctx.moveTo(x + 16, y - 12);
+    ctx.lineTo(x + 21, y - 7);
+    ctx.moveTo(x + 21, y - 12);
+    ctx.lineTo(x + 16, y - 7);
+    ctx.stroke();
 
-        button.type = "button";
-        button.className = "answer-button";
-        button.textContent = (index + 1) + ". " + option;
+    ctx.strokeStyle = "#d52d49";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(x - 22, y - 39);
+    ctx.lineTo(x + 22, y + 8);
+    ctx.moveTo(x + 22, y - 39);
+    ctx.lineTo(x - 22, y + 8);
+    ctx.stroke();
 
-        button.addEventListener("click", function () {
-            selectAnswer(index);
-        });
+    ctx.fillStyle = "#57366f";
+    ctx.font = "bold 12px Trebuchet MS";
+    ctx.textAlign = "center";
+    ctx.fillText(name === "J" ? "JOSÉ" : "FÉLIX", x, y + 30);
 
-        answerButtons.appendChild(button);
+    ctx.restore();
+}
+
+function drawCars() {
+    cars.forEach(car => {
+        ctx.fillStyle = "#333";
+        ctx.beginPath();
+        ctx.roundRect(car.x, car.y + 12, car.width, 35, 9);
+        ctx.fill();
+
+        ctx.fillStyle = car.color;
+        ctx.beginPath();
+        ctx.roundRect(car.x, car.y + 8, car.width, 35, 9);
+        ctx.fill();
+
+        ctx.fillStyle = "#bce5ed";
+        ctx.fillRect(car.x + 18, car.y + 12, 18, 14);
+        ctx.fillRect(car.x + 45, car.y + 12, 18, 14);
+
+        ctx.fillStyle = "#333";
+        ctx.beginPath();
+        ctx.arc(car.x + 17, car.y + 43, 7, 0, Math.PI * 2);
+        ctx.arc(car.x + car.width - 17, car.y + 43, 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#fff5b5";
+        ctx.fillRect(car.x + 2, car.y + 20, 5, 8);
+        ctx.fillRect(car.x + car.width - 7, car.y + 20, 5, 8);
     });
 }
 
-function selectAnswer(index) {
-    if (!busy || answeredCorrectly) return;
+function drawLogs() {
+    logs.forEach(log => {
+        ctx.fillStyle = "#754a2c";
+        ctx.beginPath();
+        ctx.roundRect(log.x, log.y + 10, log.width, 40, 16);
+        ctx.fill();
 
-    const question = questions[currentQuestion];
+        ctx.fillStyle = "#a66b3e";
+        ctx.fillRect(log.x + 8, log.y + 15, log.width - 16, 30);
 
-    if (index === question.correct) {
-        answeredCorrectly = true;
-        hearts++;
+        ctx.strokeStyle = "#e4ae72";
+        ctx.lineWidth = 2;
 
-        if (currentQuestion === 5) {
-            answerFeedback.textContent =
-                "¿Enseriooo??? Muchas gracias, no tenías que. 🥹❤️";
-        } else if (currentQuestion === 14) {
-            answerFeedback.textContent =
-                "¡MUY BIEN! El único que deberías querer. ❤️ " +
-                "Sabía que elegirías correctamente. 😌";
-        } else {
-            answerFeedback.textContent =
-                "¡CORRECTO! Has ganado un corazón. ❤️";
+        for (let i = 20; i < log.width; i += 35) {
+            ctx.beginPath();
+            ctx.moveTo(log.x + i, log.y + 17);
+            ctx.lineTo(log.x + i - 5, log.y + 43);
+            ctx.stroke();
         }
-
-        answerFeedback.style.color = "#269b65";
-
-        document.querySelectorAll(".answer-button").forEach(button => {
-            button.disabled = true;
-        });
-
-        continueButton.hidden = false;
-
-        if (currentQuestion === 14) {
-            continueButton.textContent = "Descubrir la sorpresa 🎁";
-        } else {
-            continueButton.textContent = "Continuar la aventura ❤️";
-        }
-
-    } else {
-        if (currentQuestion === 5) {
-            answerFeedback.textContent =
-                "Bueno, lo intenté. Cierra y vuelve a escoger, jeje. 😭";
-        } else if (currentQuestion === 14 && index === 1) {
-            answerFeedback.textContent =
-                "Hmm, ya me vas a poner celoso. Te doy otro intento. 😒";
-        } else if (currentQuestion === 14 && index === 2) {
-            answerFeedback.textContent =
-                "😁 Cuidado con lo que eliges, verás que me llegan estas respuestas.";
-        } else {
-            answerFeedback.textContent = question.wrong;
-        }
-
-        answerFeedback.style.color = "#d04c83";
-    }
+    });
 }
 
-function continueAdventure() {
-    if (!answeredCorrectly) return;
+function drawPony() {
+    const x = player.x * CELL + CELL / 2;
+    const y = player.y * CELL + CELL / 2;
 
-    const completedFriendIndex = questions[currentQuestion].friend;
+    ctx.save();
+    ctx.translate(x, y);
 
-    currentQuestion++;
+    if (invulnerable > 0 && Math.floor(invulnerable * 8) % 2 === 0) {
+        ctx.globalAlpha = 0.5;
+    }
 
-    heartsDisplay.textContent = "❤️ " + hearts;
+    // Cola
+    ctx.fillStyle = "#713a9a";
+    ctx.beginPath();
+    ctx.ellipse(-19, 8, 17, 8, -0.4, 0, Math.PI * 2);
+    ctx.fill();
 
-    progressText.textContent =
-        currentQuestion + " de 15 preguntas";
+    // Patas
+    ctx.fillStyle = "#a76bd2";
+    ctx.fillRect(-13, 13, 7, 12);
+    ctx.fillRect(7, 13, 7, 12);
 
-    progressFill.style.width =
-        (currentQuestion / questions.length * 100) + "%";
+    // Cuerpo
+    const gradient = ctx.createLinearGradient(-20, -10, 20, 20);
+    gradient.addColorStop(0, "#d9b2f5");
+    gradient.addColorStop(1, "#9561c5");
 
-    const loveMessages = [
-        "Algo especial para alguien especial. 💜",
-        "Una pequeña aventura para sacarte una sonrisa. ✨",
-        "Espero que disfrutes el recorrido. ❤️"
-    ];
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 21, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
 
-    const messageIndex =
-        (currentQuestion - 1) % loveMessages.length;
+    // Cabeza
+    ctx.fillStyle = "#c99ae9";
+    ctx.beginPath();
+    ctx.arc(9, -13, 17, 0, Math.PI * 2);
+    ctx.fill();
 
-    loveMessage.innerHTML =
-        loveMessages[messageIndex] +
-        "<span>Espero que te estés divirtiendo con esta pequeña aventura. 💜</span>";
+    // Orejas
+    ctx.beginPath();
+    ctx.moveTo(-1, -24);
+    ctx.lineTo(0, -41);
+    ctx.lineTo(10, -26);
+    ctx.fill();
 
-    if (currentQuestion === 15) {
-        document.getElementById("friend5").classList.add("done");
-    } else if (currentQuestion % 3 === 0) {
-        document.getElementById(friends[completedFriendIndex].id)
-            .classList.add("done");
+    ctx.beginPath();
+    ctx.moveTo(12, -27);
+    ctx.lineTo(24, -39);
+    ctx.lineTo(22, -20);
+    ctx.fill();
 
-        const nextFriend = document.getElementById(
-            friends[completedFriendIndex + 1].id
+    // Cuerno
+    ctx.fillStyle = "#f8e8a5";
+    ctx.beginPath();
+    ctx.moveTo(8, -27);
+    ctx.lineTo(15, -44);
+    ctx.lineTo(18, -25);
+    ctx.fill();
+
+    // Melena
+    ctx.fillStyle = "#7842a6";
+    ctx.beginPath();
+    ctx.ellipse(-3, -24, 13, 8, -0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.ellipse(18, -29, 8, 12, 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hocico
+    ctx.fillStyle = "#e7b8ed";
+    ctx.beginPath();
+    ctx.ellipse(22, -9, 8, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Ojo
+    ctx.fillStyle = "white";
+    ctx.beginPath();
+    ctx.ellipse(13, -15, 5, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#38244c";
+    ctx.beginPath();
+    ctx.arc(14, -15, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#38244c";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(10, -22);
+    ctx.lineTo(8, -25);
+    ctx.moveTo(15, -22);
+    ctx.lineTo(16, -25);
+    ctx.stroke();
+
+    // Mejilla y corazón
+    ctx.fillStyle = "#f39bb9";
+    ctx.beginPath();
+    ctx.arc(24, -5, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#ff6d9b";
+    ctx.font = "12px Arial";
+    ctx.fillText("♥", -8, 9);
+
+    ctx.restore();
+}
+
+function draw() {
+    ctx.clearRect(0, 0, WIDTH, HEIGHT);
+    drawBackground();
+    drawLogs();
+    drawCars();
+    drawPony();
+}
+
+function updateObjects(delta) {
+    cars.forEach(car => {
+        car.x += car.speed * delta * 0.045;
+
+        if (car.speed > 0 && car.x > WIDTH + 20) {
+            car.x = -car.width - 20;
+        }
+
+        if (car.speed < 0 && car.x < -car.width - 20) {
+            car.x = WIDTH + 20;
+        }
+    });
+
+    logs.forEach(log => {
+        log.x += log.speed * delta * 0.035;
+
+        if (log.speed > 0 && log.x > WIDTH + 20) {
+            log.x = -log.width - 20;
+        }
+
+        if (log.speed < 0 && log.x < -log.width - 20) {
+            log.x = WIDTH + 20;
+        }
+    });
+
+    if (invulnerable > 0) {
+        invulnerable -= delta / 1000;
+    }
+
+    const currentRow = player.y;
+    const lane = lanes.find(item => item.row === currentRow);
+
+    if (lane && lane.type === "water") {
+        const center = player.x * CELL + CELL / 2;
+
+        const currentLog = logs.find(log =>
+            log.y === currentRow * CELL &&
+            center > log.x + 3 &&
+            center < log.x + log.width - 3
         );
 
-        if (nextFriend) {
-            nextFriend.classList.remove("locked");
+        if (currentLog) {
+            player.x += currentLog.speed * delta * 0.035 / CELL;
+        } else {
+            loseLife();
+            return;
         }
     }
 
-    quizModal.classList.remove("show");
-    felixJose.classList.remove("visible");
+    checkCollision();
+}
 
-    busy = false;
-    answeredCorrectly = false;
+function checkCollision() {
+    if (invulnerable > 0) return;
 
-    if (currentQuestion === 15) {
-        message.textContent =
-            "¡Terminaste las 15 preguntas! Ahora ve a descubrir tu sorpresa. 🎁";
-    } else {
-        message.textContent =
-            "¡Muy bien! Busca a tu siguiente amigo. ❤️";
+    const px = player.x * CELL + 12;
+    const py = player.y * CELL + 10;
+    const pw = 36;
+    const ph = 42;
+
+    for (const car of cars) {
+        if (
+            py < car.y + 48 &&
+            py + ph > car.y + 7 &&
+            px < car.x + car.width &&
+            px + pw > car.x
+        ) {
+            loseLife();
+            return;
+        }
     }
 
-    checkNearby();
+    if (player.x < -0.1 || player.x > COLS - 0.9) {
+        loseLife();
+    }
 }
 
-function finishGame() {
-    if (currentQuestion !== 15 || gameFinished) return;
+function loseLife() {
+    if (invulnerable > 0) return;
 
-    gameFinished = true;
+    lives--;
+    updateInfo();
 
-    endingMessage.textContent =
-        "¡Feliz Navidad, negre! 🎄❤️ Espero tener la oportunidad " +
-        "de seguir hablando contigo por mucho más tiempo y seguir tal cual. " +
-        "Hice este pequeño juego en forma de trivia para entretenerte, " +
-        "pero espero que no te aburra, ni yo jsjs. Te mando un fuerte " +
-        "abrazito, muak. 💜 Vendrán regalos y haré un juego mejor " +
-        "en el futuro. 🎁";
-
-    endingModal.classList.add("show");
+    if (lives <= 0) {
+        lives = 3;
+        level = 1;
+        updateInfo();
+        createLevel();
+        alert("¡Ups! Nonita se quedó sin vidas. Vamos a intentarlo otra vez.");
+    } else {
+        player.x = 4;
+        player.y = 7;
+        invulnerable = 1.5;
+    }
 }
 
-function closeQuestionWindow() {
-    if (answeredCorrectly) return;
+function move(direction) {
+    if (!gameRunning || questionOpen) return;
 
-    quizModal.classList.remove("show");
-    felixJose.classList.remove("visible");
+    if (direction === "up") player.y--;
+    if (direction === "down") player.y++;
+    if (direction === "left") player.x--;
+    if (direction === "right") player.x++;
 
-    busy = false;
-    checkNearby();
+    player.x = Math.max(0, Math.min(COLS - 1, player.x));
+    player.y = Math.max(0, Math.min(ROWS - 1, player.y));
+
+    if (player.y === 0) {
+        reachEnd();
+    }
+
+    draw();
 }
 
-function restartGame() {
-    playerX = 120;
-    playerY = 265;
-    cameraX = 0;
-    currentQuestion = 0;
-    hearts = 0;
-    busy = false;
-    answeredCorrectly = false;
-    gameFinished = false;
+function reachEnd() {
+    gameRunning = false;
+    questionOpen = true;
 
-    friends.forEach((friend, index) => {
-        const element = document.getElementById(friend.id);
+    const q = questions[level - 1];
 
-        element.classList.remove("done");
-        element.classList.toggle("locked", index !== 0);
+    document.getElementById("questionLevel").textContent =
+        "Nivel " + level + " completado";
+
+    document.getElementById("questionCharacter").textContent = q.character;
+    document.getElementById("questionText").textContent = q.question;
+    document.getElementById("feedback").textContent = "";
+    document.getElementById("nextButton").classList.add("hidden");
+
+    const answers = document.getElementById("answers");
+    answers.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.textContent = answer;
+
+        button.addEventListener("click", () => {
+            checkAnswer(index, q);
+        });
+
+        answers.appendChild(button);
     });
 
-    heartsDisplay.textContent = "❤️ 0";
-    progressText.textContent = "0 de 15 preguntas";
-    progressFill.style.width = "0%";
-
-    loveMessage.innerHTML =
-        "Algo especial para alguien especial. 💜" +
-        "<span>Una pequeña aventura para sacarte una sonrisa. ❤️</span>";
-
-    quizModal.classList.remove("show");
-    endingModal.classList.remove("show");
-    felixJose.classList.remove("visible");
-
-    message.textContent =
-        "Usa las flechas para caminar. Acércate a Flora y presiona E para hablar. ❤️";
-
-    updatePlayer();
+    document.getElementById("questionScreen").classList.remove("hidden");
 }
 
-// Botones de movimiento
-document.getElementById("leftButton").addEventListener("click", () => {
-    movePlayer(-speed, 0);
-});
+function checkAnswer(index, q) {
+    const feedback = document.getElementById("feedback");
+    const buttons = document.querySelectorAll("#answers button");
 
-document.getElementById("rightButton").addEventListener("click", () => {
-    movePlayer(speed, 0);
-});
+    if (index === q.correct) {
+        feedback.textContent = q.right || "¡Muy bien! Sabía que podías hacerlo. ❤️";
 
-document.getElementById("upButton").addEventListener("click", () => {
-    movePlayer(0, -speed);
-});
+        buttons.forEach(button => button.disabled = true);
 
-document.getElementById("downButton").addEventListener("click", () => {
-    movePlayer(0, speed);
-});
-
-document.getElementById("talkButton").addEventListener("click", interact);
-
-continueButton.addEventListener("click", continueAdventure);
-closeQuiz.addEventListener("click", closeQuestionWindow);
-
-document.getElementById("restartButton")
-    .addEventListener("click", restartGame);
-
-// Controles del teclado
-document.addEventListener("keydown", function (event) {
-    const key = event.key.toLowerCase();
-
-    if (
-        ["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)
-    ) {
-        event.preventDefault();
-    }
-
-    if (gameFinished) return;
-
-    if (busy) {
-        if (["1", "2", "3", "4"].includes(key)) {
-            selectAnswer(Number(key) - 1);
+        document.getElementById("nextButton").classList.remove("hidden");
+    } else {
+        if (q.wrongMessages) {
+            feedback.textContent = q.wrongMessages[index];
+        } else {
+            feedback.textContent = q.wrong || "¡Casi! Inténtalo otra vez. 💜";
         }
+    }
+}
+
+function nextLevel() {
+    document.getElementById("questionScreen").classList.add("hidden");
+    questionOpen = false;
+
+    if (level >= 10) {
+        document.getElementById("endingScreen").classList.remove("hidden");
         return;
     }
 
-    if (key === "arrowleft" || key === "a") {
-        movePlayer(-speed, 0);
-    } else if (key === "arrowright" || key === "d") {
-        movePlayer(speed, 0);
-    } else if (key === "arrowup" || key === "w") {
-        movePlayer(0, -speed);
-    } else if (key === "arrowdown" || key === "s") {
-        movePlayer(0, speed);
-    } else if (key === "e" || key === "enter") {
-        interact();
+    level++;
+    createLevel();
+    gameRunning = true;
+    lastTime = performance.now();
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+function gameLoop(timestamp) {
+    if (!gameRunning) return;
+
+    const delta = Math.min(timestamp - lastTime, 40);
+    lastTime = timestamp;
+
+    updateObjects(delta);
+    draw();
+
+    if (gameRunning) {
+        animationId = requestAnimationFrame(gameLoop);
+    }
+}
+
+function startGame() {
+    level = 1;
+    lives = 3;
+
+    document.getElementById("startScreen").classList.add("hidden");
+    document.getElementById("endingScreen").classList.add("hidden");
+    document.getElementById("questionScreen").classList.add("hidden");
+
+    createLevel();
+
+    gameRunning = true;
+    questionOpen = false;
+    lastTime = performance.now();
+
+    if (animationId) {
+        cancelAnimationFrame(animationId);
+    }
+
+    animationId = requestAnimationFrame(gameLoop);
+}
+
+document.getElementById("startButton").addEventListener("click", startGame);
+
+document.getElementById("nextButton").addEventListener("click", nextLevel);
+
+document.getElementById("restartButton").addEventListener("click", startGame);
+
+document.addEventListener("keydown", event => {
+    const keys = {
+        ArrowUp: "up",
+        ArrowDown: "down",
+        ArrowLeft: "left",
+        ArrowRight: "right",
+        w: "up",
+        s: "down",
+        a: "left",
+        d: "right"
+    };
+
+    if (keys[event.key]) {
+        event.preventDefault();
+        move(keys[event.key]);
     }
 });
 
-// Permitir hablar al hacer clic en los personajes
-friends.forEach((friend, index) => {
-    const element = document.getElementById(friend.id);
-
-    element.addEventListener("click", function () {
-        if (busy || gameFinished) return;
-
-        if (index !== getCurrentFriendIndex()) {
-            message.textContent =
-                "¡Primero debes completar las preguntas anteriores!";
-            return;
-        }
-
-        if (Math.abs(playerX - friend.x) <= interactionDistance) {
-            openQuestion();
-        } else {
-            message.textContent =
-                "¡Acércate a " + friend.name + " para hablar!";
-        }
+document.querySelectorAll(".mobile-controls button").forEach(button => {
+    button.addEventListener("click", () => {
+        move(button.dataset.move);
     });
 });
 
-window.addEventListener("resize", updateCamera);
+let touchStartX = 0;
+let touchStartY = 0;
 
-updatePlayer();
+canvas.addEventListener("touchstart", event => {
+    const touch = event.touches[0];
+    touchStartX = touch.clientX;
+    touchStartY = touch.clientY;
+}, { passive: true });
+
+canvas.addEventListener("touchend", event => {
+    const touch = event.changedTouches[0];
+
+    const dx = touch.clientX - touchStartX;
+    const dy = touch.clientY - touchStartY;
+
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+
+    if (Math.abs(dx) > Math.abs(dy)) {
+        move(dx > 0 ? "right" : "left");
+    } else {
+        move(dy > 0 ? "down" : "up");
+    }
+}, { passive: true });
+
+createLevel();
+draw();
